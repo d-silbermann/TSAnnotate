@@ -4,9 +4,8 @@ from torchvision.transforms.v2.functional import to_image
 from torchvision.transforms.v2 import Compose, Pad, Resize, ToDtype
 
 
-def annotate(image, labels_path=None, model_path=None):
+def annotate(image, model, labels_path=None):
     labels = load_labels(labels_path)
-    model = load_model(model_path)
     image_tensor = to_image(image)
     # pad image to square and scale to target size
     width = image_tensor.size(-1)
