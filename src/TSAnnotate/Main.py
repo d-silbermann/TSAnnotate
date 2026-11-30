@@ -5,7 +5,7 @@ from TSAnnotate.Annotate import annotate
 from TSAnnotate.Sample import sample_video
 from TSAnnotate.Filter import filter_similar
 from TSAnnotate.Export import export, export_yolo_meta, export_labeling_interface
-from TSAnnotate.Load import load_paths, load_image, is_video, is_image, sort_paths
+from TSAnnotate.Load import load_model, load_paths, load_image, is_video, is_image, sort_paths
 
 
 parser = argparse.ArgumentParser(prog="TSAnnotate",
@@ -45,6 +45,8 @@ def main():
         if not os.path.exists(os.path.join(args.output_path, "annotations")):
             os.makedirs(os.path.join(args.output_path, "annotations"))
         input_paths = load_paths(args.input_path)
+        # load model
+        model = load_model(args.model_path)
         # sort paths in flag is set
         if args.sort_inputs:
             input_paths = sort_paths(input_paths)
@@ -66,13 +68,18 @@ def main():
                             filtered_images += 1
                             continue
                 prev_image = image
-                annotations = annotate(image, args.labels_path, args.model_path)
-                # save image
-                image.save(os.path.join(args.output_path, "images", str(num_images) + ".jpg"))
-                # save annotations
-                task = {"id": str(num_images), "data": {"image": "/data/local-files/?d=images/" + str(num_images) + ".jpg"},
-                        "annotations": [{"result": annotations}]}
-                json.dump(task, open(os.path.join(args.output_path, "annotations", str(num_images) + ".json"), "w"))
+                try:
+                    annotations = annotate(image, model, args.labels_path)
+                    # save image
+                    image.save(os.path.join(args.output_path, "images", str(num_images) + ".jpg"))
+                    # save annotations
+                    task = {"id": str(num_images),
+                            "data": {"image": "/data/local-files/?d=images/" + str(num_images) + ".jpg"},
+                            "annotations": [{"result": annotations}]}
+                    json.dump(task, open(os.path.join(args.output_path, "annotations", str(num_images) + ".json"), "w"))
+
+                except:
+                    print("Warning: failed to annotate image at " + path)
                 num_images += 1
             elif is_video(path):
                 for image in sample_video(path, sample_rate=float(args.sample_rate)):
