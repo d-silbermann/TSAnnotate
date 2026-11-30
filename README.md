@@ -191,3 +191,7 @@ model by passing it to the `model` argument. Currently, only models based on
 [Ultralytics](https://www.ultralytics.com/) [YOLO](https://docs.ultralytics.com/models/yolo26)
 are supported. Models can either be stored locally or on HuggingFace. In that case, repo ID and filename
 must be passed like this: `user/repo/filename.pt`
+
+## Changelog
+
+**1.0.1** Corrupted images no longer crash the entire process and the model is not loaded separately for each image.
